@@ -12,7 +12,7 @@
 //МЭЙН
 int main(void) {
      
-    Player *player = NULL;
+    Adventure adventure = {0};
     Time game_time = {.current_hour = 8, .current_day = 1};
     load_items();
     load_input();
@@ -20,75 +20,57 @@ int main(void) {
     
     while(1){
         
-        printf("Привет, %s\n1"
-               ".Создать персонажа\n2"
-               ".Карточка персонажа\n3"
-               ".Показать инвентарь\n4"
-               ".Поднять предмет\n5"
-               ".Обнуление слота\n6"
-               ".Любимый ресурс\n7"
-               ".Поиск предмета в рюкзаке\n8"
-               ".Записать состояние в дневник\n9"
-               ".Расписание жителей деревни\n10"
-               ".Отправиться в приключение\n0"
-               ".Завершить программу\n", player != NULL ? player->name : "???");
+        printf("Привет, %s\n"
+               "1.Создать персонажа/пересоздать персонажа\n"
+               "2.Карточка персонажа\n"
+               "3.Управление временем\n"
+               "4.Поднять предмет\n"
+               "5.Обнуление слота\n"
+               "6.Любимый ресурс\n"
+               "7.Поиск предмета в рюкзаке\n"
+               "8.Записать состояние в дневник\n"
+               "9.Расписание жителей деревни\n"
+               "10.Отправиться в приключение\n"
+               "0.Завершить программу\n", adventure.player != NULL ? adventure.player->name : "???");
         
         switch(input_check()) {
                 
             case 1 :
-                if (player == NULL) {
-                    player = create_player(player);
-                }
-                else {
-                    printf("Персонаж уже создан. Хотите пересоздать? [1.да] [2.НЕТ]\n");
-                    switch (input_check()) {
-                        case 1:
-                            player = create_player(player);
-                            break;
-                        case 2:
-                            break;
-                            
-                        default:
-                            break;
-                    }
-                }
+                adventure.player = create_player_menu(adventure.player, &game_time);
                 break;
             case 2 :
-                if (player == NULL) {
-                    printf("Персонаж не создан\n");
-                    break;
-                }
-                else { player_description(player); break;}
-                
+                if (check_player(adventure.player)) {break;}
+                player_description(adventure.player, &game_time); break;
             case 3 :
-                print_inventory(); break;
+                if (check_player(adventure.player)) {break;}
+                time_menu(&game_time, adventure.player); break;
             case 4 :
+                if (check_player(adventure.player)) {break;}
                 up_item(); break;
             case 5 :
+                if (check_player(adventure.player)) {break;}
                 null_slot(); break;
             case 6 :
+                if (check_player(adventure.player)) {break;}
                 print_find_the_greatest(); break;
             case 7:
-                find_id_by_name();
-                break;
+                if (check_player(adventure.player)) {break;}
+                find_id_by_name(); break;
             case 8:
-                if (player == NULL) {
-                    printf("Персонаж не создан\n");
-                    break;
-                }
-                diary(player, &game_time); break;
+                if (check_player(adventure.player)) {break;}
+                diary(adventure.player, &game_time); break;
             case 9:
+                if (check_player(adventure.player)) {break;}
                 check_village(&game_time); break;
             case 10:
-                adventure(); break;
-            default:
-                printf("Нет такого пункта!!!\n"); break;
-            case -1:
-                printf("Введите один символ и именно число!!!\n"); break;
-            case -2:
+                if (check_player(adventure.player)) {break;}
+                game(adventure.player, &game_time); break;
+            case INPUT_END:
             case 0 :
-                free(player);
+                free(adventure.player);
                 return 0;
+            default: printf("Нет такого пункта!!!\n"); break;
+            case -1: printf("Введите один символ и именно число!!!\n"); break;
                 
         }
     }

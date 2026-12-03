@@ -1,12 +1,15 @@
 #ifndef TIME_H
 #define TIME_H
 
+struct Player;
+
 typedef struct {
     int current_hour;
     int current_day;
 } Time;
 
 void print_current_time(Time *time);
-void time_skip(Time *time);
+void time_skip(Time *time, int hour_add);
+void time_menu(Time *time, struct Player *player);
 
 #endif

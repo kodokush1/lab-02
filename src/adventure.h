@@ -2,17 +2,15 @@
 #define ADVENTURE_H
 
 #include "map.h"
+#include "player.h"
+#include "time.h"
 
 #define BONFIRE 3
 #define NEW_LOCATION 2
+#define EMPTY_STAMINA -1
 #define LIGHT_LEVEL 3
 #define MIN_MAP 5
 #define MAX_MAP 26
-
-typedef struct {
-    int x;
-    int y;
-} Hero;
 
 typedef struct {
     int x;
@@ -27,12 +25,13 @@ typedef struct {
 
 typedef struct {
     Map map;
-    Hero hero;
+    Player *player;
     Bonfire bonfire;
     Light light;
+    Time *time;
     int floors;
 } Adventure;
 
-void adventure(void);
-
+void game(Player *player, Time *time);
+void evacuation(Adventure *adventure);
 #endif
