@@ -36,10 +36,7 @@ int move_hero(Adventure *adventure, char move_direction) {
     else if (move_direction == 'S') {new_y++;}
     else {return 0;}
     
-    if (adventure->player->current_stamina <= 0) {return EMPTY_STAMINA;}
-    
-    if (new_y >= adventure->map.height || new_x >= adventure->map.width || new_x < 0 || new_y < 0) {spend_stamina(adventure->player, 5);
-        time_skip(adventure->time, 1); return NEW_LOCATION;}
+    if (new_y >= adventure->map.height || new_x >= adventure->map.width || new_x < 0 || new_y < 0) {return NEW_LOCATION;}
     
     if (adventure->map.cells[new_y][new_x] != '.' && adventure->map.cells[new_y][new_x] != '^') {return 0;}
     
@@ -88,8 +85,6 @@ void new_location(Adventure *adventure, char key) {
     free_map(&adventure->map);
     adventure->map = next;
 
-    adventure->floors++;
-    
     generate_map(&adventure->map);
 
     if (key == 'W') {adventure->player->x = width / 2; adventure->player->y = height - 1;}
@@ -100,10 +95,27 @@ void new_location(Adventure *adventure, char key) {
     adventure->map.cells[adventure->player->y][adventure->player->x] = '.';
 
     create_bonfire(adventure);
+
+    adventure->floors++;
+    spend_stamina(adventure->player, 5);
+    time_skip(adventure->time, 1);
+
+    int reward = GOLD_MULTIPLIER * adventure->floors;
+    adventure->player->gold += reward;
+    printf("Награда за этаж %d: %d золота.\n", adventure->floors, reward);
 }
 
+void evacuation(Adventure *adventure) {
+
+    int rescue_cost = adventure->player->gold / 2;
+    adventure->player->gold -= rescue_cost;
+    printf("Вы потеряли сознание. Спасатели доставили вас домой и забрали %d золота.\n", rescue_cost);
+}
 
 void game(Player *player, Time *time) {
+
+    if (player->current_stamina <= 0) {printf("У вас нет сил для похода.\n"); return;}
+    if (time->current_hour == CURFEW_HOUR) {printf("Уже %02d:00. Пора отдыхать.\n", CURFEW_HOUR); return;}
 
     Adventure adventure = {0};
     adventure.player = player;
@@ -130,8 +142,8 @@ void game(Player *player, Time *time) {
         printf("Расстояние до дома: бесконечность и %i\n", adventure.floors);
         if (result == BONFIRE) {printf("Вы чувствуете тепло костра...\n");}
         
-        scanf(" %c", &key);
-        key = toupper(key);
+        if (scanf(" %c", &key) != 1) {break;}
+        key = toupper((unsigned char)key);
 
         if (key == 'R') {adventure.light.vision = 5; adventure.light.x = adventure.player->x; adventure.light.y = adventure.player->y; continue;}
         if (key == 'Q') {
@@ -152,7 +164,10 @@ void game(Player *player, Time *time) {
         result = move_hero(&adventure, key);
 
         if (result == NEW_LOCATION) {new_location(&adventure, key);}
-        if (result == EMPTY_STAMINA) {printf("Вы слишком устали...\n"); break;}
+        if (player->current_stamina <= 0 || time->current_hour == CURFEW_HOUR) {
+            evacuation(&adventure);
+            break;
+        }
 
     }
     free_map(&adventure.map);

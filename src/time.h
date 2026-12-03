@@ -1,6 +1,8 @@
 #ifndef TIME_H
 #define TIME_H
 
+#define CURFEW_HOUR 2
+
 struct Player;
 
 typedef struct {

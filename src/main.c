@@ -65,12 +65,11 @@ int main(void) {
             case 10:
                 if (check_player(adventure.player)) {break;}
                 game(adventure.player, &game_time); break;
-            case INPUT_END:
             case 0 :
                 free(adventure.player);
                 return 0;
             default: printf("Нет такого пункта!!!\n"); break;
-            case -1: printf("Введите один символ и именно число!!!\n"); break;
+            case INPUT_INVALID: printf("Введите один символ и именно число!!!\n"); break;
                 
         }
     }

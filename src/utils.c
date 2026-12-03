@@ -4,14 +4,12 @@
 #include <stdlib.h>
 #include <string.h>    // Библиотеки
 #include <ctype.h>
+#include <limits.h>
 //ТЕКУЩЕЕ ВРЕМЯ
 
 int input_check(void) {
-    int num;
-    int result = scanf("%d", &num);
-    if (result == EOF) {
-        return INPUT_END;
-    }
+    long long num;
+    int result = scanf("%11lld", &num);
 
     int ch;
     int trailing_text = 0;
@@ -21,20 +19,14 @@ int input_check(void) {
         }
     }
 
-    if (result != 1 || num < 0 || trailing_text) {
-        return INPUT_INVALID;
-    }
-
-    return num;
+    if (result != 1 || num < 0 || num > INT_MAX || trailing_text) {return INPUT_INVALID;}
+    return (int)num;
 }
 
 int input_inventory_check(void) {
     int num;
     do {
         num = input_check();
-        if (num == INPUT_END) {
-            return INPUT_END;
-        }
         if (num < 0 || num >= md) {
             printf("Введите число от 0 до %d: ", md - 1);
         }
@@ -76,10 +68,8 @@ void up_item(void) {
     
     printf("Введите номер слота (0-9):\n");
     slot = input_inventory_check();
-    if (slot == INPUT_END) { return; }
     printf("Введите ID предмета (0-9):\n");
     item = input_inventory_check();
-    if (item == INPUT_END) { return; }
     inventory[slot] = item;
     
 }
@@ -91,7 +81,6 @@ void null_slot(void) {
     
     printf("Введите номер слота [0-9]\n");
     slot = input_inventory_check();
-    if (slot == INPUT_END) { return; }
     inventory[slot] = 0;
     
 }
@@ -190,7 +179,7 @@ void load_items(void) {
     char name[MAX_NAME_LEN];
     
     while(fscanf(file_items, "%d %63s", &id, name) == 2) {
-        strcpy(name_items[id], name);
+        if (id >= 0 && id < md) {strcpy(name_items[id], name);}
     }
     
     fclose(file_items);

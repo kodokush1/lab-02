@@ -7,7 +7,7 @@
 
 #define BONFIRE 3
 #define NEW_LOCATION 2
-#define EMPTY_STAMINA -1
+#define GOLD_MULTIPLIER 10
 #define LIGHT_LEVEL 3
 #define MIN_MAP 5
 #define MAX_MAP 26

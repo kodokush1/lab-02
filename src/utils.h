@@ -9,8 +9,7 @@
 #define shedule 13
 
 enum InputResult {
-    INPUT_INVALID = -1,
-    INPUT_END = -2
+    INPUT_INVALID = -1
 };
 
 int input_check(void);

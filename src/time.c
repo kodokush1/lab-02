@@ -4,6 +4,8 @@
 
 #include <stdio.h>
 
+#define HOURS_PER_DAY 24
+
 //ПУНКТ 1 ТЕКУЩЕЕ ВРЕМЯ
 void print_current_time(Time *time) {
     
@@ -16,19 +18,27 @@ void time_skip(Time *time, int hour_add) {
     
     if (hour_add < 1) {return;}
     time->current_hour = time->current_hour + hour_add;
-    while (time->current_hour >= 24) { time->current_hour = time->current_hour - 24; time->current_day += 1; }
+    while (time->current_hour >= HOURS_PER_DAY) { time->current_hour = time->current_hour - HOURS_PER_DAY; time->current_day += 1; }
     
 }
 
 //ПУНКТ 2 ПРОПУСК ВРЕМЕНИ
 void print_time_skip(Time *time) {
     
-    printf("Как долго вы будете ждать?[до 2:00]\n");
+    printf("Как долго вы будете ждать?[до %02d:00]\n", CURFEW_HOUR);
     
     int add_hour = input_check();
-    if (add_hour < 0) {printf("МИНИМУМ 1 ЧАС\n");}
-    if (add_hour == 0) {printf("0 часов серьезно?\n");}
-    if (time->current_hour + add_hour > 26 || (time->current_hour + add_hour > 2 && time->current_hour <= 2)) {printf("Недопустимое время! Ночью вам нужно спать\n"); return;}
+    if (add_hour < 1) {
+        printf("Введите целое число часов от 1.\n");
+        return;
+    }
+
+    int max_wait = CURFEW_HOUR - time->current_hour;
+    if (max_wait < 0) {max_wait += HOURS_PER_DAY;}
+    if (add_hour > max_wait) {
+        printf("Недопустимое время! Ночью вам нужно спать\n");
+        return;
+    }
     
     time_skip(time, add_hour);
     
@@ -69,6 +79,8 @@ void time_menu(Time *time, Player *player){
             break;
         case 3:
             print_rest(time, player);
+            break;
+        case 4:
             break;
         default: printf("Такого пункта в меню нет!!!\n"); break;
     }
