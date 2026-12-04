@@ -42,7 +42,16 @@ int move_hero(Adventure *adventure, char move_direction) {
     
     if (new_y >= adventure->map.height || new_x >= adventure->map.width || new_x < 0 || new_y < 0) {return NEW_LOCATION;}
     
-    if (adventure->map.cells[new_y][new_x] != '.' && adventure->map.cells[new_y][new_x] != '^') {return 0;}
+    char cell = adventure->map.cells[new_y][new_x];
+    if (cell == 'T' || cell == 'R') {
+        Entity *resource = find_entity(&adventure->map, new_x, new_y);
+        if (resource != NULL) {
+            mine_resource(&adventure->map, resource, adventure->player, adventure->items, adventure->last_event);
+        }
+        return 0;
+    }
+
+    if (cell != '.' && cell != '^') {return 0;}
     
     adventure->player->x = new_x;
     adventure->player->y = new_y;
@@ -50,7 +59,7 @@ int move_hero(Adventure *adventure, char move_direction) {
     
     if (adventure->light.vision > 0) {adventure->light.vision--;}
     
-    if (adventure->map.cells[new_y][new_x] == '^') {return BONFIRE;}
+    if (cell == '^') {return BONFIRE;}
     
     return 0;
     
@@ -76,6 +85,9 @@ void print_map(Adventure *adventure) {
     printf("HP: %d/%d | Выносливость: %d/%d | Золото: %d | Этаж: %d | Время: %02d:00\n",
            player->current_hp, player->max_hp, player->current_stamina, player->max_stamina,
            player->gold, adventure->map.floor, adventure->time->current_hour);
+    if (adventure->last_event[0] != '\0') {
+        printf("Последнее событие| %s\n", adventure->last_event);
+    }
     
 }
 
@@ -130,7 +142,7 @@ void evacuation(Adventure *adventure) {
     
 }
 
-void game(Player *player, Time *time) {
+void game(Player *player, Time *time, const ItemCatalog *items) {
 
     if (player->current_stamina <= 0) {printf("У вас нет сил для похода.\n"); return;}
     if (time->current_hour == CURFEW_HOUR) {printf("Уже %02d:00. Пора отдыхать.\n", CURFEW_HOUR); return;}
@@ -138,6 +150,7 @@ void game(Player *player, Time *time) {
     Adventure adventure = {0};
     adventure.player = player;
     adventure.time = time;
+    adventure.items = items;
     
     int width = (rand() % MAX_MAP) + MIN_MAP;
     int height = (rand() % MAX_MAP) + MIN_MAP;
@@ -183,10 +196,14 @@ void game(Player *player, Time *time) {
 
         }
 
+        adventure.last_event[0] = '\0';
         result = move_hero(&adventure, key);
 
         if (result == NEW_LOCATION) {new_location(&adventure, key);}
         if (player->current_stamina <= 0 || time->current_hour == CURFEW_HOUR) {
+            if (adventure.last_event[0] != '\0') {
+                printf("Последнее событие: %s\n", adventure.last_event);
+            }
             evacuation(&adventure);
             break;
         }

@@ -8,6 +8,7 @@
 #define TREE_HP 10
 #define ROCK_HP 15
 #define RESOURCE_HP_GROWTH 20
+#define MINING_STAMINA_COST 2
 
 int generate_entities(Map *map) {
 
@@ -70,4 +71,38 @@ void free_entities(Map *map) {
     map->entities = NULL;
     map->entity_count = 0;
     
+}
+
+Entity *find_entity(Map *map, int x, int y) {
+
+    for (int i = 0; i < map->entity_count; i++) {
+        Entity *entity = &map->entities[i];
+        if (entity->hp > 0 && entity->x == x && entity->y == y) {return entity;}
+    }
+
+    return NULL;
+}
+
+void mine_resource(Map *map, Entity *resource, Player *player, const ItemCatalog *items, char event[EVENT_TEXT_SIZE]) {
+
+    spend_stamina(player, MINING_STAMINA_COST);
+
+    int damage = player->attack;
+    if (damage > resource->hp) {damage = resource->hp;}
+    resource->hp -= damage;
+
+    const char *name = items->names[resource->drop_item_id];
+    if (resource->hp > 0) {
+        snprintf(event, EVENT_TEXT_SIZE, "%s: нанесено %d урона, осталось %d прочности.",
+                 name, damage, resource->hp);
+        return;
+    }
+
+    map->cells[resource->y][resource->x] = '.';
+    if (add_item(player, resource->drop_item_id)) {
+        snprintf(event, EVENT_TEXT_SIZE, "Получен ресурс: %s!", name);
+    }
+    else {
+        snprintf(event, EVENT_TEXT_SIZE, "Рюкзак полон! Ресурс пропал.");
+    }
 }

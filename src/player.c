@@ -48,6 +48,7 @@ void *create_player(Player *player, Time *time) {
     player->gold = START_GOLD;
     player->max_hp = MAX_HP;
     player->current_hp = MAX_HP;
+    player->attack = START_ATTACK;
     player->max_stamina = MAX_STAMINA;
     player->current_stamina = MAX_STAMINA;
     time->current_day = 1;
@@ -83,12 +84,28 @@ void player_description(const Player *player, const Time *time, const ItemCatalo
     print_inventory(player, items);
 }
 
+int add_item(Player *player, int item_id) {
+
+    if (item_id <= ITEM_EMPTY || item_id >= ITEM_COUNT) {return 0;}
+
+    for (int slot = 0; slot < MAX_SLOTS; slot++) {
+        if (player->inventory[slot] == ITEM_EMPTY) {
+            player->inventory[slot] = item_id;
+            return 1;
+        }
+    }
+
+    return 0;
+    
+}
+
 void up_item(Player *player) {
 
     printf("Введите номер слота (0-%d):\n", MAX_SLOTS - 1);
     int slot = input_inventory_check(MAX_SLOTS);
     printf("Введите ID предмета (0-%d):\n", ITEM_COUNT - 1);
     player->inventory[slot] = input_inventory_check(ITEM_COUNT);
+    
 }
 
 void null_slot(Player *player) {
@@ -96,6 +113,7 @@ void null_slot(Player *player) {
     printf("Введите номер слота [0-%d]\n", MAX_SLOTS - 1);
     int slot = input_inventory_check(MAX_SLOTS);
     player->inventory[slot] = ITEM_EMPTY;
+    
 }
 
 void print_find_the_greatest(const Player *player, const ItemCatalog *items) {
@@ -118,6 +136,7 @@ void print_find_the_greatest(const Player *player, const ItemCatalog *items) {
         printf("Любимый ресурс: %s | ID: %d | Слотов: %d\n",
                items->names[favorite], favorite, counts[favorite]);
     }
+    
 }
 
 void find_id_by_name(const Player *player, const ItemCatalog *items) {
@@ -153,6 +172,7 @@ void find_id_by_name(const Player *player, const ItemCatalog *items) {
 
     if (found) {printf("\n");}
     else {printf("Предмет не найден в инвентаре\n");}
+    
 }
 
 void free_player(Player *player) {
@@ -161,6 +181,7 @@ void free_player(Player *player) {
 
     printf("Память структуры по адресу %p освобождена\n", (void *)player);
     free(player);
+    
 }
 
 void spend_stamina(Player *player, int amount) {

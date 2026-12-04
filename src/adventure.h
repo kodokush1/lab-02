@@ -29,8 +29,10 @@ typedef struct {
     Bonfire bonfire;
     Light light;
     Time *time;
+    const ItemCatalog *items;
+    char last_event[EVENT_TEXT_SIZE];
 } Adventure;
 
-void game(Player *player, Time *time);
+void game(Player *player, Time *time, const ItemCatalog *items);
 void evacuation(Adventure *adventure);
 #endif

@@ -64,7 +64,7 @@ int main(void) {
                 check_village(&game_time); break;
             case 10:
                 if (check_player(adventure.player)) {break;}
-                game(adventure.player, &game_time); break;
+                game(adventure.player, &game_time, &items); break;
             case 11:
                 if (check_player(adventure.player)) {break;}
                 print_buy_home(adventure.player); break;

@@ -10,6 +10,7 @@
 
 #define START_GOLD 1000
 #define MAX_HP 100
+#define START_ATTACK 5
 #define MAX_STAMINA 100
 
 enum ItemId {
@@ -26,7 +27,7 @@ enum ItemId {
     ITEM_COUNT
 };
 
-typedef struct {
+typedef struct ItemCatalog {
     char names[ITEM_COUNT][ITEM_NAME_SIZE];
 } ItemCatalog;
 
@@ -36,6 +37,7 @@ typedef struct Player {
     int gold;
     int max_hp;
     int current_hp;
+    int attack;
     int max_stamina;
     int current_stamina;
     int inventory[MAX_SLOTS];
@@ -53,6 +55,7 @@ int check_creature(Creature *creature);
 void *create_player(Player *player, Time *time);
 Player *create_player_menu(Player *player, Time *time);
 void player_description(const Player *player, const Time *time, const ItemCatalog *items);
+int add_item(Player *player, int item_id);
 void up_item(Player *player);
 void null_slot(Player *player);
 void print_find_the_greatest(const Player *player, const ItemCatalog *items);
