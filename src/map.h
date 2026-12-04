@@ -5,6 +5,8 @@
 
 #define TREE_CHANCE 15
 #define ROCK_CHANCE 30
+#define HEAL_CHANCE 5
+#define MONSTER_CHANCE 8
 
 typedef struct Map {
     char **cells;

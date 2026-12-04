@@ -12,6 +12,7 @@ typedef struct {
 
 void print_current_time(Time *time);
 void time_skip(Time *time, int hour_add);
+void rest(Time *time, struct Player *player);
 void time_menu(Time *time, struct Player *player);
 
 #endif

@@ -57,6 +57,8 @@ void generate_map(Map *map) {
             
             if (chance <= TREE_CHANCE) {map->cells[i][j] = 'T';}
             else if (chance <= ROCK_CHANCE && chance > TREE_CHANCE) {map->cells[i][j] = 'R';}
+            else if (chance <= ROCK_CHANCE + HEAL_CHANCE) {map->cells[i][j] = '+';}
+            else if (chance <= ROCK_CHANCE + HEAL_CHANCE + MONSTER_CHANCE) {map->cells[i][j] = 'M';}
             else {map->cells[i][j] = '.';}
             
         }

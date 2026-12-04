@@ -49,6 +49,7 @@ void *create_player(Player *player, Time *time) {
     player->max_hp = MAX_HP;
     player->current_hp = MAX_HP;
     player->attack = START_ATTACK;
+    player->defense = START_DEFENSE;
     player->max_stamina = MAX_STAMINA;
     player->current_stamina = MAX_STAMINA;
     time->current_day = 1;

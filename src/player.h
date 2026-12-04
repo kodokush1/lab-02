@@ -11,6 +11,7 @@
 #define START_GOLD 1000
 #define MAX_HP 100
 #define START_ATTACK 5
+#define START_DEFENSE 2
 #define MAX_STAMINA 100
 
 enum ItemId {
@@ -38,6 +39,7 @@ typedef struct Player {
     int max_hp;
     int current_hp;
     int attack;
+    int defense;
     int max_stamina;
     int current_stamina;
     int inventory[MAX_SLOTS];

@@ -43,15 +43,20 @@ int move_hero(Adventure *adventure, char move_direction) {
     if (new_y >= adventure->map.height || new_x >= adventure->map.width || new_x < 0 || new_y < 0) {return NEW_LOCATION;}
     
     char cell = adventure->map.cells[new_y][new_x];
-    if (cell == 'T' || cell == 'R') {
-        Entity *resource = find_entity(&adventure->map, new_x, new_y);
-        if (resource != NULL) {
-            mine_resource(&adventure->map, resource, adventure->player, adventure->items, adventure->last_event);
+    if (cell == 'T' || cell == 'R' || cell == 'M') {
+        Entity *target = find_entity(&adventure->map, new_x, new_y);
+        if (target == NULL) {return 0;}
+
+        if (target->type == ENT_MONSTER) {
+            fight_monster(&adventure->map, target, adventure->player, adventure->items, adventure->last_event);
+        }
+        else {
+            mine_resource(&adventure->map, target, adventure->player, adventure->items, adventure->last_event);
         }
         return 0;
     }
 
-    if (cell != '.' && cell != '^') {return 0;}
+    if (cell != '.' && cell != '^' && cell != '+') {return 0;}
     
     adventure->player->x = new_x;
     adventure->player->y = new_y;
@@ -59,6 +64,13 @@ int move_hero(Adventure *adventure, char move_direction) {
     
     if (adventure->light.vision > 0) {adventure->light.vision--;}
     
+    if (cell == '+') {
+        Entity *heal = find_entity(&adventure->map, new_x, new_y);
+        if (heal != NULL) {
+            collect_heal(&adventure->map, heal, adventure->player, adventure->last_event);
+        }
+    }
+
     if (cell == '^') {return BONFIRE;}
     
     return 0;
@@ -200,11 +212,16 @@ void game(Player *player, Time *time, const ItemCatalog *items) {
         result = move_hero(&adventure, key);
 
         if (result == NEW_LOCATION) {new_location(&adventure, key);}
-        if (player->current_stamina <= 0 || time->current_hour == CURFEW_HOUR) {
+        int fainted = player->current_hp <= 0 || player->current_stamina <= 0;
+        if (fainted || time->current_hour == CURFEW_HOUR) {
             if (adventure.last_event[0] != '\0') {
                 printf("Последнее событие: %s\n", adventure.last_event);
             }
             evacuation(&adventure);
+            if (fainted) {
+                rest(time, player);
+                printf("Вы очнулись дома на следующее утро.\n");
+            }
             break;
         }
 

@@ -2,6 +2,19 @@
 #define ENTITY_H
 
 #define EVENT_TEXT_SIZE 160
+#define TREE_HP 10
+#define ROCK_HP 15
+#define ENTITY_STAT_GROWTH 20
+#define MINING_STAMINA_COST 2
+#define HEAL_HP 30
+#define HEAL_STAMINA 20
+
+#define MONSTER_HP 15
+#define MONSTER_ATTACK 6
+#define MONSTER_DEFENSE 5
+#define FIGHT_STAMINA_COST 2
+#define MONSTER_GOLD_REWARD 20
+#define MONSTER_DROP_CHANCE 25
 
 struct Map;
 struct Player;
@@ -9,7 +22,9 @@ struct ItemCatalog;
 
 enum EntityType {
     ENT_TREE,
-    ENT_ROCK
+    ENT_ROCK,
+    ENT_HEAL,
+    ENT_MONSTER
 };
 
 typedef struct Entity {
@@ -17,6 +32,9 @@ typedef struct Entity {
     int x;
     int y;
     int hp;
+    int max_hp;
+    int attack;
+    int defense;
     int drop_item_id;
 } Entity;
 
@@ -24,6 +42,9 @@ int generate_entities(struct Map *map);
 void free_entities(struct Map *map);
 Entity *find_entity(struct Map *map, int x, int y);
 void mine_resource(struct Map *map, Entity *resource, struct Player *player,
+                   const struct ItemCatalog *items, char event[EVENT_TEXT_SIZE]);
+void collect_heal(struct Map *map, Entity *heal, struct Player *player, char event[EVENT_TEXT_SIZE]);
+void fight_monster(struct Map *map, Entity *monster, struct Player *player,
                    const struct ItemCatalog *items, char event[EVENT_TEXT_SIZE]);
 
 #endif
