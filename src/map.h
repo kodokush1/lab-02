@@ -8,6 +8,7 @@ typedef struct {
     char **cells;
     int height;
     int width;
+    int floor;
 } Map;
 
 void free_map(Map *map);

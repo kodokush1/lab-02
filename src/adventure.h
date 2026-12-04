@@ -29,7 +29,6 @@ typedef struct {
     Bonfire bonfire;
     Light light;
     Time *time;
-    int floors;
 } Adventure;
 
 void game(Player *player, Time *time);

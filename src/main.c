@@ -14,8 +14,7 @@ int main(void) {
      
     Adventure adventure = {0};
     Time game_time = {.current_hour = 8, .current_day = 1};
-    load_items();
-    load_input();
+    ItemCatalog items = load_items();
     srand((unsigned int)time(0));
     
     while(1){
@@ -31,6 +30,7 @@ int main(void) {
                "8.Записать состояние в дневник\n"
                "9.Расписание жителей деревни\n"
                "10.Отправиться в приключение\n"
+               "11.Улучшить жильё\n"
                "0.Завершить программу\n", adventure.player != NULL ? adventure.player->name : "???");
         
         switch(input_check()) {
@@ -40,33 +40,36 @@ int main(void) {
                 break;
             case 2 :
                 if (check_player(adventure.player)) {break;}
-                player_description(adventure.player, &game_time); break;
+                player_description(adventure.player, &game_time, &items); break;
             case 3 :
                 if (check_player(adventure.player)) {break;}
                 time_menu(&game_time, adventure.player); break;
             case 4 :
                 if (check_player(adventure.player)) {break;}
-                up_item(); break;
+                up_item(adventure.player); break;
             case 5 :
                 if (check_player(adventure.player)) {break;}
-                null_slot(); break;
+                null_slot(adventure.player); break;
             case 6 :
                 if (check_player(adventure.player)) {break;}
-                print_find_the_greatest(); break;
+                print_find_the_greatest(adventure.player, &items); break;
             case 7:
                 if (check_player(adventure.player)) {break;}
-                find_id_by_name(); break;
+                find_id_by_name(adventure.player, &items); break;
             case 8:
                 if (check_player(adventure.player)) {break;}
-                diary(adventure.player, &game_time); break;
+                diary(adventure.player, &game_time, &items); break;
             case 9:
                 if (check_player(adventure.player)) {break;}
                 check_village(&game_time); break;
             case 10:
                 if (check_player(adventure.player)) {break;}
                 game(adventure.player, &game_time); break;
+            case 11:
+                if (check_player(adventure.player)) {break;}
+                print_buy_home(adventure.player); break;
             case 0 :
-                free(adventure.player);
+                free_player(adventure.player);
                 return 0;
             default: printf("Нет такого пункта!!!\n"); break;
             case INPUT_INVALID: printf("Введите один символ и именно число!!!\n"); break;

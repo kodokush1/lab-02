@@ -1,17 +1,24 @@
 //КАРТА
 #include "map.h"
+#include <stdio.h>
 #include <stdlib.h>
 
 void free_map(Map *map) {
+
+    if (map->cells == NULL) {return;}
+
     for (int i = 0; i < map->height; i++) {
         free(map->cells[i]);
     }
     
+    printf("Память структуры по адресу %p освобождена\n", (void *)map->cells);
     free(map->cells);
     
     map->cells = NULL;
     map->width = 0;
     map->height = 0;
+    map->floor = 0;
+    
 }
 
 int create_map(Map *map, int height, int width) {
@@ -31,11 +38,13 @@ int create_map(Map *map, int height, int width) {
         if (map->cells[i] == NULL) {
             for (int j = 0; j < i; j++) {free(map->cells[j]);}
             free(map->cells);
+            map->cells = NULL;
             return 0;
         }
     }
     
     return 1;
+
 }
 
 void generate_map(Map *map) {
@@ -51,4 +60,5 @@ void generate_map(Map *map) {
             
         }
     }
+    
 }

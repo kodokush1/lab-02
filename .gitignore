@@ -53,3 +53,7 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# Файлы, которые создаёт игра
+/diary.txt
+/output.txt

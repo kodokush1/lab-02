@@ -5,15 +5,18 @@
 #include <ctype.h>
 
 void create_hero(Adventure *adventure) {
+    
     do {
         
         adventure->player->x = rand() % adventure->map.width;
         adventure->player->y = rand() % adventure->map.height;
         
     } while(adventure->map.cells[adventure->player->y][adventure->player->x] != '.');
+    
 }
 
 void create_bonfire(Adventure *adventure) {
+    
     do {
         
         adventure->bonfire.x = rand() % adventure->map.width;
@@ -23,6 +26,7 @@ void create_bonfire(Adventure *adventure) {
             (adventure->player->x == adventure->bonfire.x && adventure->player->y == adventure->bonfire.y));
     
     adventure->map.cells[adventure->bonfire.y][adventure->bonfire.x] = '^';
+    
 }
 
 int move_hero(Adventure *adventure, char move_direction) {
@@ -49,6 +53,7 @@ int move_hero(Adventure *adventure, char move_direction) {
     if (adventure->map.cells[new_y][new_x] == '^') {return BONFIRE;}
     
     return 0;
+    
 }
 
 void print_map(Adventure *adventure) {
@@ -67,7 +72,11 @@ void print_map(Adventure *adventure) {
         }
         printf("\n");
     }
-    player_description(adventure->player, adventure->time);
+    const Player *player = adventure->player;
+    printf("HP: %d/%d | Выносливость: %d/%d | Золото: %d | Этаж: %d | Время: %02d:00\n",
+           player->current_hp, player->max_hp, player->current_stamina, player->max_stamina,
+           player->gold, adventure->map.floor, adventure->time->current_hour);
+    
 }
 
 void new_location(Adventure *adventure, char key) {
@@ -81,6 +90,7 @@ void new_location(Adventure *adventure, char key) {
     
     printf("Вы все дальше от дома....\n");
 
+    next.floor = adventure->map.floor + 1;
     adventure->light.vision = 0;
     free_map(&adventure->map);
     adventure->map = next;
@@ -96,13 +106,13 @@ void new_location(Adventure *adventure, char key) {
 
     create_bonfire(adventure);
 
-    adventure->floors++;
     spend_stamina(adventure->player, 5);
     time_skip(adventure->time, 1);
 
-    int reward = GOLD_MULTIPLIER * adventure->floors;
+    int reward = GOLD_MULTIPLIER * adventure->map.floor;
     adventure->player->gold += reward;
-    printf("Награда за этаж %d: %d золота.\n", adventure->floors, reward);
+    printf("Награда за этаж %d: %d золота.\n", adventure->map.floor, reward);
+    
 }
 
 void evacuation(Adventure *adventure) {
@@ -110,6 +120,7 @@ void evacuation(Adventure *adventure) {
     int rescue_cost = adventure->player->gold / 2;
     adventure->player->gold -= rescue_cost;
     printf("Вы потеряли сознание. Спасатели доставили вас домой и забрали %d золота.\n", rescue_cost);
+    
 }
 
 void game(Player *player, Time *time) {
@@ -127,9 +138,9 @@ void game(Player *player, Time *time) {
     int result = 0;
 
     adventure.light.vision = 0;
-    adventure.floors = 1;
 
     if (create_map(&adventure.map, height, width) == 0) {printf("Ошибка выделения памяти"); return;}
+    adventure.map.floor = 1;
     generate_map(&adventure.map);
     create_hero(&adventure);
     create_bonfire(&adventure);
@@ -139,7 +150,6 @@ void game(Player *player, Time *time) {
         printf("\033[2J\033[J");
         
         print_map(&adventure);
-        printf("Расстояние до дома: бесконечность и %i\n", adventure.floors);
         if (result == BONFIRE) {printf("Вы чувствуете тепло костра...\n");}
         
         if (scanf(" %c", &key) != 1) {break;}
@@ -171,4 +181,5 @@ void game(Player *player, Time *time) {
 
     }
     free_map(&adventure.map);
+    
 }

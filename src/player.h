@@ -2,16 +2,37 @@
 #define PLAYER_H
 
 #include "time.h"
+#include "farmhouse.h"
 
 #define MAX_SLOTS 10
-#define MAX_NAME_LEN 64
+#define ITEM_NAME_SIZE 64
+#define PLAYER_NAME_SIZE 256
 
 #define START_GOLD 1000
 #define MAX_HP 100
 #define MAX_STAMINA 100
 
+enum ItemId {
+    ITEM_EMPTY,
+    ITEM_WOOD,
+    ITEM_STONE,
+    ITEM_SWORD,
+    ITEM_GOLD,
+    ITEM_IRON,
+    ITEM_PICKAXE,
+    ITEM_BUCKET,
+    ITEM_WATER,
+    ITEM_HOE,
+    ITEM_COUNT
+};
+
+typedef struct {
+    char names[ITEM_COUNT][ITEM_NAME_SIZE];
+} ItemCatalog;
+
 typedef struct Player {
-    char name[256];
+    char name[PLAYER_NAME_SIZE];
+    Farmhouse home;
     int gold;
     int max_hp;
     int current_hp;
@@ -26,13 +47,17 @@ typedef struct {
     Player player;
 } Creature;
 
-int utf8_len(const char *str);
 void player_nickname(Player *player);
 int check_player(Player *player);
 int check_creature(Creature *creature);
 void *create_player(Player *player, Time *time);
 Player *create_player_menu(Player *player, Time *time);
-void player_description(Player *player, Time *time);
+void player_description(const Player *player, const Time *time, const ItemCatalog *items);
+void up_item(Player *player);
+void null_slot(Player *player);
+void print_find_the_greatest(const Player *player, const ItemCatalog *items);
+void find_id_by_name(const Player *player, const ItemCatalog *items);
+void free_player(Player *player);
 void spend_stamina(Player *player, int amount);
 
 #endif

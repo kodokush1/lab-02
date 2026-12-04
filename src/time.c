@@ -51,7 +51,7 @@ void rest(Time *time, Player *player) {
     time->current_hour = 8;
     
     player->current_hp = player->max_hp;
-    player->current_stamina = player->max_stamina;
+    player->current_stamina = player->max_stamina * player->home.comfort / 100 + player->home.stamina_bonus;
     
 }
 
