@@ -1,7 +1,7 @@
 #ifndef ENTITY_H
 #define ENTITY_H
 
-#define EVENT_TEXT_SIZE 160
+#define EVENT_TEXT_SIZE 512
 #define TREE_HP 10
 #define ROCK_HP 15
 #define ENTITY_STAT_GROWTH 20
@@ -16,6 +16,14 @@
 #define MONSTER_GOLD_REWARD 20
 #define MONSTER_DROP_CHANCE 25
 
+#define STUN_CHANCE 15
+#define BLEED_CHANCE 15
+#define BLEED_DAMAGE_PERCENT 20
+#define BLEED_STEPS 3
+#define NECK_BLEED_MULTIPLIER 5
+#define TREE_BLEED_CHANCE 10
+#define TREE_BLEED_DAMAGE 1
+
 struct Map;
 struct Player;
 struct ItemCatalog;
@@ -27,6 +35,17 @@ enum EntityType {
     ENT_MONSTER
 };
 
+enum CombatEffect {
+    NO_EFFECT,
+    STUN_EFFECT,
+    BLEED_EFFECT
+};
+
+enum BleedTurn {
+    BLEED_MOVE,
+    BLEED_ACTION
+};
+
 typedef struct Entity {
     enum EntityType type;
     int x;
@@ -36,6 +55,8 @@ typedef struct Entity {
     int attack;
     int defense;
     int drop_item_id;
+    int bleed_damage;
+    int bleed_steps;
 } Entity;
 
 int generate_entities(struct Map *map);
@@ -46,5 +67,8 @@ int mine_resource(struct Map *map, Entity *resource, struct Player *player,
 void collect_heal(struct Map *map, Entity *heal, struct Player *player, char event[EVENT_TEXT_SIZE]);
 void fight_monster(struct Map *map, Entity *monster, struct Player *player,
                    const struct ItemCatalog *items, char event[EVENT_TEXT_SIZE]);
+
+int bleeding_step(struct Map *map, struct Player *player, const struct ItemCatalog *items,
+                  enum BleedTurn turn, char event[EVENT_TEXT_SIZE]);
 
 #endif

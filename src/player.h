@@ -32,6 +32,14 @@ typedef struct ItemCatalog {
     char names[ITEM_COUNT][ITEM_NAME_SIZE];
 } ItemCatalog;
 
+enum BleedPart {
+    BLEED_BODY,
+    BLEED_LEG,
+    BLEED_NECK,
+    BLEED_ARM,
+    BLEED_PART_COUNT
+};
+
 typedef struct Player {
     char name[PLAYER_NAME_SIZE];
     Farmhouse home;
@@ -42,6 +50,10 @@ typedef struct Player {
     int defense;
     int max_stamina;
     int current_stamina;
+    int stunned;
+    enum BleedPart bleed_part;
+    int bleed_damage;
+    int bleed_steps;
     int inventory[MAX_SLOTS];
     int x;
     int y;

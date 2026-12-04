@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <ctype.h>
+#include <string.h>
 
 void create_hero(Adventure *adventure) {
     
@@ -48,14 +49,23 @@ int move_hero(Adventure *adventure, char move_direction) {
         Entity *target = find_entity(&adventure->map, new_x, new_y);
         if (target == NULL) {return 0;}
 
+        bleeding_step(&adventure->map, adventure->player, adventure->items, BLEED_ACTION, adventure->last_event);
+        if (adventure->player->current_hp == 0) {return 0;}
+
+        char action_event[EVENT_TEXT_SIZE];
         if (target->type == ENT_MONSTER) {
-            fight_monster(&adventure->map, target, adventure->player, adventure->items, adventure->last_event);
+            fight_monster(&adventure->map, target, adventure->player, adventure->items, action_event);
             if (target->hp == 0) {adventure->monsters_defeated++;}
         }
         else {
             adventure->resources_collected += mine_resource(&adventure->map, target, adventure->player,
-                                                           adventure->items, adventure->last_event);
+                                                           adventure->items, action_event);
         }
+
+        size_t used = strlen(adventure->last_event);
+        const char *separator = "";
+        if (used > 0) {separator = " ";}
+        snprintf(adventure->last_event + used, EVENT_TEXT_SIZE - used, "%s%s", separator, action_event);
         return 0;
     }
 
@@ -66,7 +76,11 @@ int move_hero(Adventure *adventure, char move_direction) {
     spend_stamina(adventure->player, 1);
     
     if (adventure->light.vision > 0) {adventure->light.vision--;}
-    
+
+    adventure->monsters_defeated += bleeding_step(&adventure->map, adventure->player,
+                                                  adventure->items, BLEED_MOVE, adventure->last_event);
+    if (adventure->player->current_hp == 0) {return 0;}
+
     if (cell == '+') {
         Entity *heal = find_entity(&adventure->map, new_x, new_y);
         if (heal != NULL) {
@@ -97,9 +111,21 @@ void print_map(Adventure *adventure) {
         printf("\n");
     }
     const Player *player = adventure->player;
-    printf("HP: %d/%d | Выносливость: %d/%d | Золото: %d | Этаж: %d | Время: %02d:00\n",
+    printf("HP: %d/%d | Выносливость: %d/%d | Золото: %d | Этаж: %d | Время: %02d:00",
            player->current_hp, player->max_hp, player->current_stamina, player->max_stamina,
            player->gold, adventure->map.floor, adventure->time->current_hour);
+    if (player->stunned) {printf(" | Оглушение");}
+    if (player->bleed_steps > 0) {
+        const char *parts[BLEED_PART_COUNT] = {
+            [BLEED_BODY] = "корпус",
+            [BLEED_LEG] = "нога",
+            [BLEED_NECK] = "шея",
+            [BLEED_ARM] = "рука"
+        };
+        printf(" | Кровотечение (%s, -%d HP, осталось: %d)",
+               parts[player->bleed_part], player->bleed_damage, player->bleed_steps);
+    }
+    printf("\n");
     if (adventure->last_event[0] != '\0') {
         printf("Последнее событие| %s\n", adventure->last_event);
     }
@@ -128,6 +154,13 @@ void new_location(Adventure *adventure, char key) {
     next.cells[new_y][new_x] = '.';
     if (!generate_entities(&next)) {
         printf("Не удалось создать массив сущностей.\n");
+        free_map(&next);
+        return;
+    }
+
+    adventure->monsters_defeated += bleeding_step(&adventure->map, adventure->player,
+                                                  adventure->items, BLEED_MOVE, adventure->last_event);
+    if (adventure->player->current_hp == 0) {
         free_map(&next);
         return;
     }
@@ -213,6 +246,7 @@ void game(Player *player, Time *time, const ItemCatalog *items) {
         }
 
         adventure.last_event[0] = '\0';
+        player->stunned = 0;
         result = move_hero(&adventure, key);
 
         if (result == NEW_LOCATION) {new_location(&adventure, key);}
@@ -231,6 +265,9 @@ void game(Player *player, Time *time, const ItemCatalog *items) {
         }
 
     }
+    player->stunned = 0;
+    player->bleed_damage = 0;
+    player->bleed_steps = 0;
     free_map(&adventure.map);
     
 }
