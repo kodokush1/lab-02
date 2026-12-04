@@ -41,7 +41,7 @@ typedef struct Entity {
 int generate_entities(struct Map *map);
 void free_entities(struct Map *map);
 Entity *find_entity(struct Map *map, int x, int y);
-void mine_resource(struct Map *map, Entity *resource, struct Player *player,
+int mine_resource(struct Map *map, Entity *resource, struct Player *player,
                    const struct ItemCatalog *items, char event[EVENT_TEXT_SIZE]);
 void collect_heal(struct Map *map, Entity *heal, struct Player *player, char event[EVENT_TEXT_SIZE]);
 void fight_monster(struct Map *map, Entity *monster, struct Player *player,

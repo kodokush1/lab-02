@@ -1,4 +1,5 @@
 #include "adventure.h"
+#include "utils.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -49,9 +50,11 @@ int move_hero(Adventure *adventure, char move_direction) {
 
         if (target->type == ENT_MONSTER) {
             fight_monster(&adventure->map, target, adventure->player, adventure->items, adventure->last_event);
+            if (target->hp == 0) {adventure->monsters_defeated++;}
         }
         else {
-            mine_resource(&adventure->map, target, adventure->player, adventure->items, adventure->last_event);
+            adventure->resources_collected += mine_resource(&adventure->map, target, adventure->player,
+                                                           adventure->items, adventure->last_event);
         }
         return 0;
     }
@@ -199,6 +202,7 @@ void game(Player *player, Time *time, const ItemCatalog *items) {
                 adventure.player->y == adventure.bonfire.y) {
 
                 printf("Вас клонит в сон...\n");
+                diary_adventure(&adventure, "Возвращение у костра");
                 break;
 
             }
@@ -218,6 +222,7 @@ void game(Player *player, Time *time, const ItemCatalog *items) {
                 printf("Последнее событие: %s\n", adventure.last_event);
             }
             evacuation(&adventure);
+            diary_adventure(&adventure, "Эвакуация");
             if (fainted) {
                 rest(time, player);
                 printf("Вы очнулись дома на следующее утро.\n");

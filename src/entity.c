@@ -98,7 +98,7 @@ Entity *find_entity(Map *map, int x, int y) {
     
 }
 
-void mine_resource(Map *map, Entity *resource, Player *player, const ItemCatalog *items, char event[EVENT_TEXT_SIZE]) {
+int mine_resource(Map *map, Entity *resource, Player *player, const ItemCatalog *items, char event[EVENT_TEXT_SIZE]) {
 
     spend_stamina(player, MINING_STAMINA_COST);
 
@@ -107,19 +107,13 @@ void mine_resource(Map *map, Entity *resource, Player *player, const ItemCatalog
     resource->hp -= damage;
 
     const char *name = items->names[resource->drop_item_id];
-    if (resource->hp > 0) {
-        snprintf(event, EVENT_TEXT_SIZE, "%s: нанесено %d урона, осталось %d прочности.",
-                 name, damage, resource->hp);
-        return;
-    }
+    if (resource->hp > 0) {snprintf(event, EVENT_TEXT_SIZE, "%s: нанесено %d урона, осталось %d прочности.", name, damage, resource->hp); return 0;}
 
     map->cells[resource->y][resource->x] = '.';
-    if (add_item(player, resource->drop_item_id)) {
-        snprintf(event, EVENT_TEXT_SIZE, "Получен ресурс: %s!", name);
-    }
-    else {
-        snprintf(event, EVENT_TEXT_SIZE, "Рюкзак полон! Ресурс пропал.");
-    }
+    if (add_item(player, resource->drop_item_id)) {snprintf(event, EVENT_TEXT_SIZE, "Получен ресурс: %s!", name); return 1;}
+
+    snprintf(event, EVENT_TEXT_SIZE, "Рюкзак полон! Ресурс пропал.");
+    return 0;
     
 }
 

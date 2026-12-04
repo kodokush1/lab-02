@@ -23,7 +23,7 @@ typedef struct {
     int vision;
 } Light;
 
-typedef struct {
+typedef struct Adventure {
     Map map;
     Player *player;
     Bonfire bonfire;
@@ -31,6 +31,8 @@ typedef struct {
     Time *time;
     const ItemCatalog *items;
     char last_event[EVENT_TEXT_SIZE];
+    int resources_collected;
+    int monsters_defeated;
 } Adventure;
 
 void game(Player *player, Time *time, const ItemCatalog *items);

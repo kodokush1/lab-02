@@ -1,4 +1,5 @@
 #include "utils.h"
+#include "adventure.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -188,4 +189,20 @@ void diary(const Player *player, const Time *time, const ItemCatalog *items) {
     printf("└────────────────────────────────┘\n");
     fclose(file_diary);
     
+}
+
+void diary_adventure(const Adventure *adventure, const char *result) {
+
+    FILE *file_diary = fopen("diary.txt", "a");
+    if (file_diary == NULL) { printf("Не удалось открыть diary.txt для отчёта о походе.\n"); return;}
+
+    int written = fprintf(file_diary,
+                          "Поход героя %s | День: %d | Время: %02d:00 | Этаж: %d"
+                          " | Ресурсов добыто: %d | Монстров побеждено: %d | Итог: %s\n",
+                          adventure->player->name, adventure->time->current_day,
+                          adventure->time->current_hour, adventure->map.floor,
+                          adventure->resources_collected, adventure->monsters_defeated, result);
+
+    if (fclose(file_diary) != 0 || written < 0) {printf("Не удалось записать отчёт о походе в diary.txt.\n");}
+
 }
