@@ -90,6 +90,7 @@ ItemCatalog load_items(void) {
 
     fclose(file_items);
     return items;
+    
 }
 
 //РАСПИСАНИЕ ЖИТЕЛЕЙ
@@ -110,15 +111,15 @@ static int load_input(NPC villagers[]) {
 
     fclose(f);
     return count;
+    
 }
 
 static int is_at_location(const NPC *npc, int hour) {
 
-    if (npc->start > npc->end) {
-        return hour >= npc->start || hour < npc->end;
-    }
+    if (npc->start > npc->end) {return hour >= npc->start || hour < npc->end;}
 
     return hour >= npc->start && hour < npc->end;
+    
 }
 
 void check_village(const Time *time) {
@@ -157,6 +158,7 @@ void check_village(const Time *time) {
     }
 
     fclose(f);
+    
 }
 
 //ДНЕВНИК
