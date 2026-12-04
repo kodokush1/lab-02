@@ -88,22 +88,29 @@ void new_location(Adventure *adventure, char key) {
     
     if (create_map(&next, height, width) == 0) {printf("Ошибка выделения памяти\n"); return;}
     
-    printf("Вы все дальше от дома....\n");
-
     next.floor = adventure->map.floor + 1;
+    generate_map(&next);
+
+    int new_x = width / 2;
+    int new_y = height / 2;
+    if (key == 'W') {new_y = height - 1;}
+    else if (key == 'A') {new_x = width - 1;}
+    else if (key == 'S') {new_y = 0;}
+    else if (key == 'D') {new_x = 0;}
+
+    next.cells[new_y][new_x] = '.';
+    if (!generate_entities(&next)) {
+        printf("Не удалось создать массив сущностей.\n");
+        free_map(&next);
+        return;
+    }
+
+    printf("Вы все дальше от дома....\n");
     adventure->light.vision = 0;
     free_map(&adventure->map);
     adventure->map = next;
-
-    generate_map(&adventure->map);
-
-    if (key == 'W') {adventure->player->x = width / 2; adventure->player->y = height - 1;}
-    else if (key == 'A') {adventure->player->x = width - 1; adventure->player->y = height / 2;}
-    else if (key == 'S') {adventure->player->x = width / 2; adventure->player->y = 0;}
-    else if (key == 'D') {adventure->player->x = 0; adventure->player->y = height / 2;}
-
-    adventure->map.cells[adventure->player->y][adventure->player->x] = '.';
-
+    adventure->player->x = new_x;
+    adventure->player->y = new_y;
     create_bonfire(adventure);
 
     spend_stamina(adventure->player, 5);
@@ -144,6 +151,11 @@ void game(Player *player, Time *time) {
     generate_map(&adventure.map);
     create_hero(&adventure);
     create_bonfire(&adventure);
+    if (!generate_entities(&adventure.map)) {
+        printf("Не удалось создать массив сущностей.\n");
+        free_map(&adventure.map);
+        return;
+    }
 
     while(1) {
         

@@ -5,6 +5,7 @@
 
 void free_map(Map *map) {
 
+    free_entities(map);
     if (map->cells == NULL) {return;}
 
     for (int i = 0; i < map->height; i++) {

@@ -1,14 +1,18 @@
 #ifndef MAP_H
 #define MAP_H
 
+#include "entity.h"
+
 #define TREE_CHANCE 15
 #define ROCK_CHANCE 30
 
-typedef struct {
+typedef struct Map {
     char **cells;
     int height;
     int width;
     int floor;
+    Entity *entities;
+    int entity_count;
 } Map;
 
 void free_map(Map *map);
