@@ -8,6 +8,7 @@
 static int is_entity_cell(char cell) {
 
     return cell == 'T' || cell == 'R' || cell == '+' || cell == 'M';
+
 }
 
 int generate_entities(Map *map) {
@@ -20,10 +21,7 @@ int generate_entities(Map *map) {
         }
     }
 
-    if (count == 0) {
-        free_entities(map);
-        return 1;
-    }
+    if (count == 0) {free_entities(map); return 1;}
 
     Entity *entities = malloc((size_t)count * sizeof *entities);
     if (entities == NULL) {return 0;}
@@ -91,8 +89,7 @@ Entity *find_entity(Map *map, int x, int y) {
 
     for (int i = 0; i < map->entity_count; i++) {
         Entity *entity = &map->entities[i];
-        if (entity->hp > 0 && entity->x == x && entity->y == y) {return entity;}
-    }
+        if (entity->hp > 0 && entity->x == x && entity->y == y) {return entity;}}
 
     return NULL;
     
