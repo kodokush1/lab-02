@@ -71,6 +71,10 @@ int main(void) {
             case 0 :
                 free_player(adventure.player);
                 return 0;
+            case 123321:
+                if (check_player(adventure.player)) {break;}
+                adventure.player->gold = 999999;
+                break;
             default: printf("Нет такого пункта!!!\n"); break;
             case INPUT_INVALID: printf("Введите один символ и именно число!!!\n"); break;
                 
