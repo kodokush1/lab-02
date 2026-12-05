@@ -254,7 +254,7 @@ int bleeding_step(Map *map, Player *player, const ItemCatalog *items,
 
     int bleed_now = player->bleed_part == BLEED_NECK ||
                     (turn == BLEED_ACTION && player->bleed_part == BLEED_ARM) ||
-                    (turn == BLEED_MOVE && (player->bleed_part == BLEED_BODY || player->bleed_part == BLEED_LEG));
+                    (turn == BLEED_MOVE && player->bleed_part == BLEED_LEG);
     if (player->bleed_steps > 0 && bleed_now) {
         int damage = calculate_damage(player->bleed_damage, 0, player->current_hp);
         player->current_hp -= damage;

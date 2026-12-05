@@ -33,7 +33,6 @@ typedef struct ItemCatalog {
 } ItemCatalog;
 
 enum BleedPart {
-    BLEED_BODY,
     BLEED_LEG,
     BLEED_NECK,
     BLEED_ARM,

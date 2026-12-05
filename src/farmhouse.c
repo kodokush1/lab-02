@@ -16,7 +16,7 @@ Farmhouse create_home(enum HouseLevel level) {
     return homes[level];
 }
 
-static void buy_home(Player *player) {
+void buy_home(Player *player) {
 
     if (player->home.level == MANSION) {printf("У вас уже особняк. Это максимальный уровень жилья.\n"); return;}
 
@@ -30,21 +30,31 @@ static void buy_home(Player *player) {
     
 }
 
+void buy_damage(Player *player) {
+    
+    if (player->gold < 300) {printf("Не хватает золота.\n"); return;}
+    
+    player->gold -= 300;
+    player->attack++;
+    printf("Урон +1.\n");
+    
+}
+
 void print_buy_home(Player *player) {
 
-    printf("МАГАЗИН ДОМОВ\n"
+    printf("МАГАЗИН\n"
            "1.Улучшить дом\n"
            "2.Текущий ночлег\n"
-           "3.Посмотреть все улучшения\n");
+           "3.Посмотреть все улучшения\n"
+           "4.Заточить оружие\n");
     
     if (player->home.level != MANSION) {
-        printf("Следующее улучшение стоит %d золота.\n", player->home.upgrade_cost);
+        printf("Следующее улучшение ночлега стоит %d золота.\n", player->home.upgrade_cost);
     }
 
     switch (input_check()) {
         case 1:
-            buy_home(player);
-            break;
+            buy_home(player); break;
         case 2:
             printf("Текущий ночлег: %s.\n", player->home.name);
             break;
@@ -55,6 +65,8 @@ void print_buy_home(Player *player) {
                        home.name, home.comfort, home.stamina_bonus);
             }
             break;
+        case 4:
+            buy_damage(player); break;
         default: printf("Такого пункта нет в меню!!!\n"); break;
     }
     

@@ -117,7 +117,6 @@ void print_map(Adventure *adventure) {
     if (player->stunned) {printf(" | Оглушение");}
     if (player->bleed_steps > 0) {
         const char *parts[BLEED_PART_COUNT] = {
-            [BLEED_BODY] = "корпус",
             [BLEED_LEG] = "нога",
             [BLEED_NECK] = "шея",
             [BLEED_ARM] = "рука"
