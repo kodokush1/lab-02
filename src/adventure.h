@@ -29,12 +29,13 @@ typedef struct Adventure {
     Bonfire bonfire;
     Light light;
     Time *time;
+    time_t floor_started_at;
     const ItemCatalog *items;
     char last_event[EVENT_TEXT_SIZE];
     int resources_collected;
     int monsters_defeated;
 } Adventure;
 
-void game(Player *player, Time *time, const ItemCatalog *items);
+void game(Player *player, Time *game_time, const ItemCatalog *items);
 void evacuation(Adventure *adventure);
 #endif

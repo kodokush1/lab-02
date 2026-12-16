@@ -17,20 +17,34 @@ typedef struct {
     char location[NPC_TEXT_SIZE];
 } NPC;
 
-int input_check(void) {
-    long long num;
-    int result = scanf("%11lld", &num);
-
+static int has_trailing_text(void) {
     int ch;
     int trailing_text = 0;
     while ((ch = getchar()) != '\n' && ch != EOF) {
-        if (!isspace(ch)) {
-            trailing_text = 1;
-        }
+        if (!isspace(ch)) {trailing_text = 1;}
     }
+    return trailing_text;
+}
+
+int input_check(void) {
+    long long num;
+    int result = scanf("%11lld", &num);
+    int trailing_text = has_trailing_text();
 
     if (result != 1 || num < 0 || num > INT_MAX || trailing_text) {return INPUT_INVALID;}
     return (int)num;
+}
+
+int input_main_menu(void) {
+    char key;
+    if (scanf(" %c", &key) != 1) {return INPUT_INVALID;}
+    if (key == 'P' || key == 'p') {
+        if (has_trailing_text()) {return INPUT_INVALID;}
+        return INPUT_STATS;
+    }
+
+    ungetc((unsigned char)key, stdin);
+    return input_check();
 }
 
 int input_inventory_check(int limit) {
@@ -206,5 +220,12 @@ void diary_adventure(const Adventure *adventure, const char *result) {
                           adventure->resources_collected, adventure->monsters_defeated, result);
 
     if (fclose(file_diary) != 0 || written < 0) {printf("Не удалось записать отчёт о походе в diary.txt.\n");}
+
+}
+
+int records(int current, int max) {
+
+    if (current > max) { return current; }
+    return max;
 
 }

@@ -7,15 +7,18 @@
 struct Adventure;
 
 enum InputResult {
-    INPUT_INVALID = -1
+    INPUT_INVALID = -1,
+    INPUT_STATS = -2
 };
 
 int input_check(void);
+int input_main_menu(void);
 int input_inventory_check(int limit);
 int utf8_len(const char *str);
 void diary(const Player *player, const Time *time, const ItemCatalog *items);
 void diary_adventure(const struct Adventure *adventure, const char *result);
 void check_village(const Time *time);
+int records(int current, int max);
 ItemCatalog load_items(void);
 
 #endif

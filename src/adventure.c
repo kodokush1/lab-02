@@ -33,6 +33,7 @@ void create_bonfire(Adventure *adventure) {
 
 int move_hero(Adventure *adventure, char move_direction) {
     
+    Stats *stats = &adventure->player->stats;
     int new_x = adventure->player->x;
     int new_y = adventure->player->y;
     
@@ -55,7 +56,10 @@ int move_hero(Adventure *adventure, char move_direction) {
         char action_event[EVENT_TEXT_SIZE];
         if (target->type == ENT_MONSTER) {
             fight_monster(&adventure->map, target, adventure->player, adventure->items, action_event);
-            if (target->hp == 0) {adventure->monsters_defeated++;}
+            if (target->hp == 0) {
+                adventure->monsters_defeated++;
+                stats->count_defeated++;
+            }
         }
         else {
             adventure->resources_collected += mine_resource(&adventure->map, target, adventure->player,
@@ -73,18 +77,22 @@ int move_hero(Adventure *adventure, char move_direction) {
     
     adventure->player->x = new_x;
     adventure->player->y = new_y;
+    stats->count_steps++;
     spend_stamina(adventure->player, 1);
     
     if (adventure->light.vision > 0) {adventure->light.vision--;}
 
-    adventure->monsters_defeated += bleeding_step(&adventure->map, adventure->player,
-                                                  adventure->items, BLEED_MOVE, adventure->last_event);
+    int defeated = bleeding_step(&adventure->map, adventure->player,
+                                 adventure->items, BLEED_MOVE, adventure->last_event);
+    adventure->monsters_defeated += defeated;
+    stats->count_defeated += defeated;
     if (adventure->player->current_hp == 0) {return 0;}
 
     if (cell == '+') {
         Entity *heal = find_entity(&adventure->map, new_x, new_y);
         if (heal != NULL) {
             collect_heal(&adventure->map, heal, adventure->player, adventure->last_event);
+            stats->count_heals++;
         }
     }
 
@@ -133,6 +141,8 @@ void print_map(Adventure *adventure) {
 
 void new_location(Adventure *adventure, char key) {
     
+    Stats *stats = &adventure->player->stats;
+    time_t floor_finished_at = time(NULL);
     int width = (rand() % MAX_MAP) + MIN_MAP;
     int height = (rand() % MAX_MAP) + MIN_MAP;
     
@@ -157,8 +167,10 @@ void new_location(Adventure *adventure, char key) {
         return;
     }
 
-    adventure->monsters_defeated += bleeding_step(&adventure->map, adventure->player,
-                                                  adventure->items, BLEED_MOVE, adventure->last_event);
+    int defeated = bleeding_step(&adventure->map, adventure->player,
+                                 adventure->items, BLEED_MOVE, adventure->last_event);
+    adventure->monsters_defeated += defeated;
+    stats->count_defeated += defeated;
     if (adventure->player->current_hp == 0) {
         free_map(&next);
         return;
@@ -174,6 +186,17 @@ void new_location(Adventure *adventure, char key) {
 
     spend_stamina(adventure->player, 5);
     time_skip(adventure->time, 1);
+    stats->max_floor = records(adventure->map.floor, stats->max_floor);
+    stats->count_steps++;
+
+    if (adventure->floor_started_at != (time_t)-1 && floor_finished_at != (time_t)-1) {
+        double seconds = difftime(floor_finished_at, adventure->floor_started_at);
+        if (seconds >= 0 && (!stats->has_floor_record || seconds < stats->best_floor_seconds)) {
+            stats->best_floor_seconds = seconds;
+            stats->has_floor_record = 1;
+        }
+    }
+    adventure->floor_started_at = time(NULL);
 
     int reward = GOLD_MULTIPLIER * adventure->map.floor;
     adventure->player->gold += reward;
@@ -189,14 +212,14 @@ void evacuation(Adventure *adventure) {
     
 }
 
-void game(Player *player, Time *time, const ItemCatalog *items) {
+void game(Player *player, Time *game_time, const ItemCatalog *items) {
 
     if (player->current_stamina <= 0) {printf("У вас нет сил для похода.\n"); return;}
-    if (time->current_hour == CURFEW_HOUR) {printf("Уже %02d:00. Пора отдыхать.\n", CURFEW_HOUR); return;}
+    if (game_time->current_hour == CURFEW_HOUR) {printf("Уже %02d:00. Пора отдыхать.\n", CURFEW_HOUR); return;}
 
     Adventure adventure = {0};
     adventure.player = player;
-    adventure.time = time;
+    adventure.time = game_time;
     adventure.items = items;
     
     int width = (rand() % MAX_MAP) + MIN_MAP;
@@ -216,6 +239,9 @@ void game(Player *player, Time *time, const ItemCatalog *items) {
         free_map(&adventure.map);
         return;
     }
+
+    player->stats.max_floor = records(adventure.map.floor, player->stats.max_floor);
+    adventure.floor_started_at = time(NULL);
 
     while(1) {
         
@@ -250,14 +276,14 @@ void game(Player *player, Time *time, const ItemCatalog *items) {
 
         if (result == NEW_LOCATION) {new_location(&adventure, key);}
         int fainted = player->current_hp <= 0 || player->current_stamina <= 0;
-        if (fainted || time->current_hour == CURFEW_HOUR) {
+        if (fainted || game_time->current_hour == CURFEW_HOUR) {
             if (adventure.last_event[0] != '\0') {
                 printf("Последнее событие: %s\n", adventure.last_event);
             }
             evacuation(&adventure);
             diary_adventure(&adventure, "Эвакуация");
             if (fainted) {
-                rest(time, player);
+                rest(game_time, player);
                 printf("Вы очнулись дома на следующее утро.\n");
             }
             break;

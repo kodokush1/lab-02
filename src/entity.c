@@ -1,6 +1,7 @@
 #include "entity.h"
 #include "map.h"
 #include "player.h"
+#include "utils.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -115,6 +116,7 @@ int mine_resource(Map *map, Entity *resource, Player *player, const ItemCatalog 
     int damage = player->attack;
     if (damage > resource->hp) {damage = resource->hp;}
     resource->hp -= damage;
+    player->stats.max_output = records(damage, player->stats.max_output);
 
     int collected = 0;
     const char *name = items->names[resource->drop_item_id];
@@ -124,7 +126,11 @@ int mine_resource(Map *map, Entity *resource, Player *player, const ItemCatalog 
     else {
         map->cells[resource->y][resource->x] = '.';
         collected = add_item(player, resource->drop_item_id);
-        if (collected) {snprintf(event, EVENT_TEXT_SIZE, "Получен ресурс: %s!", name);}
+        if (collected) {
+            if (resource->type == ENT_TREE) {player->stats.count_trees++;}
+            else if (resource->type == ENT_ROCK) {player->stats.count_rocks++;}
+            snprintf(event, EVENT_TEXT_SIZE, "Получен ресурс: %s!", name);
+        }
         else {snprintf(event, EVENT_TEXT_SIZE, "Рюкзак полон! Ресурс пропал.");}
     }
 
@@ -217,12 +223,14 @@ void fight_monster(Map *map, Entity *monster, Player *player, const ItemCatalog 
     int counter_damage = calculate_damage(monster->attack, player->defense, player->current_hp);
     if (monster_effect == STUN_EFFECT) {
         player->current_hp -= counter_damage;
+        player->stats.max_input = records(counter_damage, player->stats.max_input);
         player->stunned = 1;
         snprintf(event, EVENT_TEXT_SIZE, "Монстр оглушил героя и нанёс %d урона. Герой пропустил удар.", counter_damage);
         return;
     }
 
     monster->hp -= damage;
+    player->stats.max_output = records(damage, player->stats.max_output);
     if (monster->hp == 0) {reward_monster_victory(map, monster, player, items, event); return;}
 
     if (hero_effect == STUN_EFFECT) {
@@ -238,6 +246,7 @@ void fight_monster(Map *map, Entity *monster, Player *player, const ItemCatalog 
     }
 
     player->current_hp -= counter_damage;
+    player->stats.max_input = records(counter_damage, player->stats.max_input);
     const char *hero_status = "";
     if (monster_effect == BLEED_EFFECT && player->current_hp > 0) {
         start_player_bleeding(player, bleed_damage_from_attack(monster->attack));

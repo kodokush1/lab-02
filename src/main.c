@@ -31,9 +31,10 @@ int main(void) {
                "9.Расписание жителей деревни\n"
                "10.Отправиться в приключение\n"
                "11.Магазин\n"
+               "P.Показать статистику\n"
                "0.Завершить программу\n", adventure.player != NULL ? adventure.player->name : "???");
         
-        switch(input_check()) {
+        switch(input_main_menu()) {
                 
             case 1 :
                 adventure.player = create_player_menu(adventure.player, &game_time);
@@ -68,6 +69,9 @@ int main(void) {
             case 11:
                 if (check_player(adventure.player)) {break;}
                 print_buy_home(adventure.player); break;
+            case INPUT_STATS:
+                if (check_player(adventure.player)) {break;}
+                print_stats(adventure.player); break;
             case 0 :
                 free_player(adventure.player);
                 return 0;
@@ -76,7 +80,7 @@ int main(void) {
                 adventure.player->gold = 999999;
                 break;
             default: printf("Нет такого пункта!!!\n"); break;
-            case INPUT_INVALID: printf("Введите один символ и именно число!!!\n"); break;
+            case INPUT_INVALID: printf("Введите номер пункта или P.\n"); break;
                 
         }
     }
