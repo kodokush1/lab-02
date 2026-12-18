@@ -16,7 +16,8 @@ int main(int argc, char *argv[]) {
     Adventure adventure = {0};
     Time game_time = {.current_hour = 8, .current_day = 1};
     ItemCatalog items = load_items();
-    srand((unsigned int)time(0));
+    time_t launched_at = time(NULL);
+    srand((unsigned int)launched_at);
 
     if (argc > 1) {
         adventure.player = load_player(NULL, &game_time, argv[1]);
@@ -36,6 +37,7 @@ int main(int argc, char *argv[]) {
                "9.Расписание жителей деревни\n"
                "10.Отправиться в приключение\n"
                "11.Магазин\n"
+               "12.Испытание дня\n"
                "S.Сохранить персонажа\n"
                "L.Загрузить персонажа\n"
                "P.Показать статистику\n"
@@ -76,6 +78,9 @@ int main(int argc, char *argv[]) {
             case 11:
                 if (check_player(adventure.player)) {break;}
                 print_buy_home(adventure.player); break;
+            case 12:
+                if (check_player(adventure.player)) {break;}
+                daily_game(adventure.player, &items, launched_at); break;
             case INPUT_SAVE:
                 if (check_player(adventure.player)) {break;}
                 save_player(adventure.player, &game_time); break;
@@ -89,8 +94,7 @@ int main(int argc, char *argv[]) {
                 return 0;
             case 123321:
                 if (check_player(adventure.player)) {break;}
-                adventure.player->gold = 999999;
-                break;
+                adventure.player->gold = 999999; break;
             default: printf("Нет такого пункта!!!\n"); break;
             case INPUT_INVALID: printf("Введите номер пункта или S, L, P.\n"); break;
                 

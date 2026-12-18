@@ -143,6 +143,9 @@ void new_location(Adventure *adventure, char key) {
     
     Stats *stats = &adventure->player->stats;
     time_t floor_finished_at = time(NULL);
+    if (adventure->daily_date) {
+        srand(adventure->daily_date + (unsigned int)adventure->map.floor * DAILY_FLOOR_SEED_STEP);
+    }
     int width = (rand() % MAX_MAP) + MIN_MAP;
     int height = (rand() % MAX_MAP) + MIN_MAP;
     
@@ -155,10 +158,12 @@ void new_location(Adventure *adventure, char key) {
 
     int new_x = width / 2;
     int new_y = height / 2;
-    if (key == 'W') {new_y = height - 1;}
-    else if (key == 'A') {new_x = width - 1;}
-    else if (key == 'S') {new_y = 0;}
-    else if (key == 'D') {new_x = 0;}
+    if (!adventure->daily_date) {
+        if (key == 'W') {new_y = height - 1;}
+        else if (key == 'A') {new_x = width - 1;}
+        else if (key == 'S') {new_y = 0;}
+        else if (key == 'D') {new_x = 0;}
+    }
 
     next.cells[new_y][new_x] = '.';
     if (!generate_entities(&next)) {
@@ -182,7 +187,7 @@ void new_location(Adventure *adventure, char key) {
     adventure->map = next;
     adventure->player->x = new_x;
     adventure->player->y = new_y;
-    create_bonfire(adventure);
+    if (!adventure->daily_date) {create_bonfire(adventure);}
 
     spend_stamina(adventure->player, 5);
     time_skip(adventure->time, 1);
@@ -212,7 +217,8 @@ void evacuation(Adventure *adventure) {
     
 }
 
-void game(Player *player, Time *game_time, const ItemCatalog *items) {
+void run_adventure(Player *player, Time *game_time, const ItemCatalog *items,
+                          unsigned int daily_date) {
 
     if (player->current_stamina <= 0) {printf("У вас нет сил для похода.\n"); return;}
     if (game_time->current_hour == CURFEW_HOUR) {printf("Уже %02d:00. Пора отдыхать.\n", CURFEW_HOUR); return;}
@@ -221,7 +227,9 @@ void game(Player *player, Time *game_time, const ItemCatalog *items) {
     adventure.player = player;
     adventure.time = game_time;
     adventure.items = items;
-    
+    adventure.daily_date = daily_date;
+
+    if (daily_date) {srand(daily_date);}
     int width = (rand() % MAX_MAP) + MIN_MAP;
     int height = (rand() % MAX_MAP) + MIN_MAP;
     char key = ' ';
@@ -232,8 +240,13 @@ void game(Player *player, Time *game_time, const ItemCatalog *items) {
     if (create_map(&adventure.map, height, width) == 0) {printf("Ошибка выделения памяти"); return;}
     adventure.map.floor = 1;
     generate_map(&adventure.map);
-    create_hero(&adventure);
-    create_bonfire(&adventure);
+    if (daily_date) {
+        player->x = width / 2;
+        player->y = height / 2;
+        adventure.map.cells[player->y][player->x] = '.';
+    }
+    else {create_hero(&adventure);}
+    if (!daily_date) {create_bonfire(&adventure);}
     if (!generate_entities(&adventure.map)) {
         printf("Не удалось создать массив сущностей.\n");
         free_map(&adventure.map);
@@ -242,11 +255,16 @@ void game(Player *player, Time *game_time, const ItemCatalog *items) {
 
     player->stats.max_floor = records(adventure.map.floor, player->stats.max_floor);
     adventure.floor_started_at = time(NULL);
+    time_t daily_started_at = adventure.floor_started_at;
 
     while(1) {
         
         printf("\033[2J\033[J");
         
+        if (daily_date) {
+            printf("Испытание дня %u | Этаж %d/%d | Q — завершить попытку\n",
+                   daily_date, adventure.map.floor, DAILY_FLOORS);
+        }
         print_map(&adventure);
         if (result == BONFIRE) {printf("Вы чувствуете тепло костра...\n");}
         
@@ -255,6 +273,7 @@ void game(Player *player, Time *game_time, const ItemCatalog *items) {
 
         if (key == 'R') {adventure.light.vision = 5; adventure.light.x = adventure.player->x; adventure.light.y = adventure.player->y; continue;}
         if (key == 'Q') {
+            if (daily_date) {printf("Испытание дня прервано.\n"); break;}
 
             if (adventure.player->x == adventure.bonfire.x &&
                 adventure.player->y == adventure.bonfire.y) {
@@ -274,12 +293,18 @@ void game(Player *player, Time *game_time, const ItemCatalog *items) {
         player->stunned = 0;
         result = move_hero(&adventure, key);
 
-        if (result == NEW_LOCATION) {new_location(&adventure, key);}
+        int finished = result == NEW_LOCATION && daily_date && adventure.map.floor == DAILY_FLOORS;
+        if (finished) {
+            bleeding_step(&adventure.map, player, items, BLEED_MOVE, adventure.last_event);
+            spend_stamina(player, 5);
+        }
+        else if (result == NEW_LOCATION) {new_location(&adventure, key);}
         int fainted = player->current_hp <= 0 || player->current_stamina <= 0;
         if (fainted || game_time->current_hour == CURFEW_HOUR) {
             if (adventure.last_event[0] != '\0') {
                 printf("Последнее событие: %s\n", adventure.last_event);
             }
+            if (daily_date) {printf("Испытание дня не завершено.\n"); break;}
             evacuation(&adventure);
             diary_adventure(&adventure, "Эвакуация");
             if (fainted) {
@@ -289,10 +314,48 @@ void game(Player *player, Time *game_time, const ItemCatalog *items) {
             break;
         }
 
+        if (finished) {
+            time_t finished_at = time(NULL);
+            if (daily_started_at != (time_t)-1 && finished_at != (time_t)-1 && finished_at >= daily_started_at) {
+                printf("Испытание пройдено за %.0f сек.\n", difftime(finished_at, daily_started_at));
+            }
+            else {printf("Испытание пройдено. Не удалось измерить время.\n");}
+            break;
+        }
     }
     player->stunned = 0;
     player->bleed_damage = 0;
     player->bleed_steps = 0;
     free_map(&adventure.map);
+    
+}
+
+void game(Player *player, Time *game_time, const ItemCatalog *items) {
+    
+    run_adventure(player, game_time, items, 0);
+    
+}
+
+void daily_game(const Player *player, const ItemCatalog *items, time_t launched_at) {
+    
+    if (launched_at == (time_t)-1) {printf("Не удалось определить дату испытания.\n"); return;}
+    const struct tm *date = localtime(&launched_at);
+    if (date == NULL) {printf("Не удалось определить дату испытания.\n"); return;}
+
+    unsigned int daily_date = (unsigned int)(date->tm_year + 1900) * 10000u + (unsigned int)(date->tm_mon + 1) * 100u + (unsigned int)date->tm_mday;
+    
+    Player runner = {
+        .home = create_home(TENT), .gold = START_GOLD,
+        .max_hp = MAX_HP, .current_hp = MAX_HP,
+        .attack = START_ATTACK, .defense = START_DEFENSE,
+        .max_stamina = MAX_STAMINA, .current_stamina = MAX_STAMINA
+    };
+    
+    strcpy(runner.name, player->name);
+    Time game_time = {.current_hour = 8, .current_day = 1};
+
+    unsigned int normal_seed = (unsigned int)rand();
+    run_adventure(&runner, &game_time, items, daily_date);
+    srand(normal_seed);
     
 }
