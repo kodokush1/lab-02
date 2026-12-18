@@ -8,7 +8,9 @@ struct Adventure;
 
 enum InputResult {
     INPUT_INVALID = -1,
-    INPUT_STATS = -2
+    INPUT_STATS = -2,
+    INPUT_SAVE = -3,
+    INPUT_LOAD = -4
 };
 
 int input_check(void);

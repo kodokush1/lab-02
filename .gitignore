@@ -57,3 +57,5 @@ dkms.conf
 # Файлы, которые создаёт игра
 /diary.txt
 /output.txt
+/save.txt
+/save.txt.tmp.*

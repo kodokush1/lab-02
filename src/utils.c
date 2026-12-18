@@ -38,13 +38,18 @@ int input_check(void) {
 int input_main_menu(void) {
     char key;
     if (scanf(" %c", &key) != 1) {return INPUT_INVALID;}
-    if (key == 'P' || key == 'p') {
-        if (has_trailing_text()) {return INPUT_INVALID;}
-        return INPUT_STATS;
+    int command;
+    switch (toupper((unsigned char)key)) {
+        case 'P': command = INPUT_STATS; break;
+        case 'S': command = INPUT_SAVE; break;
+        case 'L': command = INPUT_LOAD; break;
+        default:
+            ungetc((unsigned char)key, stdin);
+            return input_check();
     }
 
-    ungetc((unsigned char)key, stdin);
-    return input_check();
+    if (has_trailing_text()) {return INPUT_INVALID;}
+    return command;
 }
 
 int input_inventory_check(int limit) {

@@ -8,6 +8,7 @@
 #include "player.h"
 #include "time.h"
 #include "utils.h"
+#include "save.h"
 
 //МЭЙН
 int main(void) {
@@ -31,6 +32,8 @@ int main(void) {
                "9.Расписание жителей деревни\n"
                "10.Отправиться в приключение\n"
                "11.Магазин\n"
+               "S.Сохранить персонажа\n"
+               "L.Загрузить персонажа\n"
                "P.Показать статистику\n"
                "0.Завершить программу\n", adventure.player != NULL ? adventure.player->name : "???");
         
@@ -69,6 +72,11 @@ int main(void) {
             case 11:
                 if (check_player(adventure.player)) {break;}
                 print_buy_home(adventure.player); break;
+            case INPUT_SAVE:
+                if (check_player(adventure.player)) {break;}
+                save_player(adventure.player, &game_time); break;
+            case INPUT_LOAD:
+                adventure.player = load_player(adventure.player, &game_time, SAVE_FILE); break;
             case INPUT_STATS:
                 if (check_player(adventure.player)) {break;}
                 print_stats(adventure.player); break;
@@ -80,7 +88,7 @@ int main(void) {
                 adventure.player->gold = 999999;
                 break;
             default: printf("Нет такого пункта!!!\n"); break;
-            case INPUT_INVALID: printf("Введите номер пункта или P.\n"); break;
+            case INPUT_INVALID: printf("Введите номер пункта или S, L, P.\n"); break;
                 
         }
     }

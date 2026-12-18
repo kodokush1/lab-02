@@ -2,6 +2,7 @@
 #define TIME_H
 
 #define CURFEW_HOUR 2
+#define HOURS_PER_DAY 24
 
 struct Player;
 

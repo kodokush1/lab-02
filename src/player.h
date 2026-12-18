@@ -9,6 +9,7 @@
 #define MAX_SLOTS 10
 #define ITEM_NAME_SIZE 64
 #define PLAYER_NAME_SIZE 256
+#define MAX_NICKNAME_LENGTH 32
 
 #define START_GOLD 1000
 #define MAX_HP 100
@@ -91,6 +92,7 @@ void up_item(Player *player);
 void null_slot(Player *player);
 void print_find_the_greatest(const Player *player, const ItemCatalog *items);
 void find_id_by_name(const Player *player, const ItemCatalog *items);
+void update_play_time(Player *player);
 void print_stats(Player *player);
 void free_player(Player *player);
 void spend_stamina(Player *player, int amount);

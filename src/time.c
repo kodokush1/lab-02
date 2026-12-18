@@ -4,8 +4,6 @@
 
 #include <stdio.h>
 
-#define HOURS_PER_DAY 24
-
 //ПУНКТ 1 ТЕКУЩЕЕ ВРЕМЯ
 void print_current_time(Time *time) {
     

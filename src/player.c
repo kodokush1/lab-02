@@ -23,11 +23,11 @@ int check_player(Player *player) {
 //ВВОД НИКНЕЙМА
 void player_nickname(Player *player) {
     do {
-        printf("Введите никнейм[до 32 символов]: ");
+        printf("Введите никнейм[до %d символов]: ", MAX_NICKNAME_LENGTH);
         if (scanf("%255s", player->name) != 1) {
             return;
         }
-    } while (utf8_len(player->name) > 32);
+    } while (utf8_len(player->name) > MAX_NICKNAME_LENGTH);
 }
 
 void *create_player(Player *player, Time *game_time) {
@@ -177,7 +177,7 @@ void find_id_by_name(const Player *player, const ItemCatalog *items) {
     
 }
 
-void print_stats(Player *player) {
+void update_play_time(Player *player) {
 
     time_t now = time(NULL);
     if (now != (time_t)-1) {
@@ -187,6 +187,11 @@ void print_stats(Player *player) {
         player->play_time_updated_at = now;
     }
 
+}
+
+void print_stats(Player *player) {
+
+    update_play_time(player);
     const Stats *stats = &player->stats;
     printf("Статистика героя %s\n"
            "Шаги: %d | Дерево: %d | Камень: %d | Аптечки: %d\n"
