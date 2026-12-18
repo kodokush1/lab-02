@@ -17,7 +17,7 @@ typedef struct {
     char location[NPC_TEXT_SIZE];
 } NPC;
 
-static int has_trailing_text(void) {
+int has_trailing_text(void) {
     int ch;
     int trailing_text = 0;
     while ((ch = getchar()) != '\n' && ch != EOF) {
@@ -113,7 +113,7 @@ ItemCatalog load_items(void) {
 }
 
 //РАСПИСАНИЕ ЖИТЕЛЕЙ
-static int load_input(NPC villagers[]) {
+int load_input(NPC villagers[]) {
 
     FILE *f = fopen("input.txt", "r");
     if (f == NULL) {return 0;}
@@ -133,7 +133,7 @@ static int load_input(NPC villagers[]) {
     
 }
 
-static int is_at_location(const NPC *npc, int hour) {
+int is_at_location(const NPC *npc, int hour) {
 
     if (npc->start > npc->end) {return hour >= npc->start || hour < npc->end;}
 

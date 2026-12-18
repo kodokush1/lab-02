@@ -7,7 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static int is_entity_cell(char cell) {
+int is_entity_cell(char cell) {
 
     return cell == 'T' || cell == 'R' || cell == '+' || cell == 'M';
 
@@ -100,7 +100,7 @@ Entity *find_entity(Map *map, int x, int y) {
     
 }
 
-static void start_player_bleeding(Player *player, int damage) {
+void start_player_bleeding(Player *player, int damage) {
 
     player->bleed_part = rand() % BLEED_PART_COUNT;
     if (player->bleed_part == BLEED_NECK) {damage *= NECK_BLEED_MULTIPLIER;}

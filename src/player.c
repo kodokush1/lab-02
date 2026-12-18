@@ -70,7 +70,7 @@ Player *create_player_menu(Player *player, Time *time) {
     return create_player(player, time);
 }
 
-static void print_inventory(const Player *player, const ItemCatalog *items) {
+void print_inventory(const Player *player, const ItemCatalog *items) {
 
     for (int slot = 0; slot < MAX_SLOTS; slot++) {
         int id = player->inventory[slot];

@@ -11,12 +11,16 @@
 #include "save.h"
 
 //МЭЙН
-int main(void) {
+int main(int argc, char *argv[]) {
      
     Adventure adventure = {0};
     Time game_time = {.current_hour = 8, .current_day = 1};
     ItemCatalog items = load_items();
     srand((unsigned int)time(0));
+
+    if (argc > 1) {
+        adventure.player = load_player(NULL, &game_time, argv[1]);
+    }
     
     while(1){
         
